@@ -1,5 +1,5 @@
-// Course Studio V2.0 digital release, 2026-12-13.
-const CACHE='marian-pk-studio-v2-release-20261213-01';
+// Course Studio V2.2 digital release, 2026-12-13.
+const CACHE='marian-pk-studio-v2-release-20261213-22';
 const FILES=['index.html','legacy-v15.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 const base=new URL('./',self.registration.scope);
 const urls=FILES.map(f=>new URL(f,base).href);
