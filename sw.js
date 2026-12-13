@@ -1,5 +1,5 @@
 // ONE TWO PK! Step 3 release candidate. Scope-local versioned cache.
-const base=new URL('./',self.registration.scope), PREFIX='marian-pk-studio:'+base.href+':', CACHE=PREFIX+'final-bf85e88ee67db896';
+const base=new URL('./',self.registration.scope), PREFIX='marian-pk-studio:'+base.href+':', CACHE=PREFIX+'final-bd103400793b4994';
 const FILES=["index.html", "legacy-v15.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"], urls=FILES.map(f=>new URL(f,base).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(urls.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
