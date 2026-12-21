@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#f7f8fc">
 <meta name="description" content="ONE TWO PK! 迷你高爾夫球場圖庫。抽一座球場，拉球挑戰 3D 球道，欣賞進球示範，依工程圖動手組裝。">
 <title>ONE TWO PK! ｜ 迷你高爾夫</title>
+<meta name="pk-score-service" content="https://wtvzruudexlzlppexrnv.supabase.co/functions/v1/pk-scores">
 <script>if(new URLSearchParams(location.search).has('play')||location.hash.startsWith('#play=')||location.hash.startsWith('#course='))document.documentElement.classList.add('solo');</script>
 <style>
 :root{--ink:#211d3c;--sub:#625f77;--line:#e6e5ee;--violet:#6636eb;--purple:#5220c6;--tint:#f0ebff;--paper:#fff;--soft:#f6f7fb;--green:#09774f;font-family:"Inter","SF Pro Display","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:var(--soft);font-synthesis:weight;line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -248,6 +249,69 @@ dialog{width:min(460px,calc(100% - 32px));border:0;border-radius:24px;padding:25
 }
 @media(prefers-reduced-motion:reduce){#game *{animation:none!important;transition:none!important}}
 @media print{#game,#challenge{display:none!important}}
+/* 1.14 Course board and challenge selection */
+html.pkHold,html.pkHold body{overscroll-behavior:none!important;overflow:hidden!important;scroll-behavior:auto!important}
+html.pkHold body{position:fixed;left:0;right:0;top:var(--pk-top);width:100%}
+#game,#gField,#gAction,#gBall{overscroll-behavior:none}
+#game #gShell #gField,#game #gShell #gBall{touch-action:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#game #gShade{touch-action:pan-y;overscroll-behavior:contain}
+#pkPlay{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#info #pkPlay button{width:100%;height:48px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:16px;border-radius:14px;white-space:nowrap;font-weight:850;transition:transform .17s}
+#info #proLeague{color:#fff;background:linear-gradient(115deg,#382180,#652cbb);box-shadow:inset 0 -3px 0 #301771}
+#info #proLeague:hover{transform:translateY(-2px)}
+#pkPlay svg{flex:none}
+#pkLadder{margin-top:18px;padding:18px 0 2px;border-top:1px solid #e8e5f0;font-variant-numeric:tabular-nums}
+.pkLHead,.pkTitle,.pkModes,.pkSlot,.pkUnit,.pkAside{display:flex;align-items:center}
+.pkLHead,.pkAside{justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pkTitle{color:#261747;font-weight:850;font-size:18px;gap:8px}
+.pkTitle svg{color:#cb8300}
+.pkModes{border-radius:13px;background:#f1eff9;padding:4px;gap:2px}
+.pkModes button{border-radius:10px;min-height:36px;min-width:76px;padding:4px 12px;font-weight:750;font-size:15px;color:#615878}
+.pkModes button[aria-pressed=true]{box-shadow:0 1px 4px #31235822;background:#fff;color:#341e69}
+.pkModes #pkProTab[aria-pressed=true]{background:#482697;color:#fff}
+.pkAside{color:#625d75;font-size:14px;margin-top:8px}
+#pkCycle{color:#423168;font-weight:700}
+#pkSlots,#pkOldList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 2px}
+.pkSlot{position:relative;gap:11px;border-radius:14px;padding:14px 15px;background:#f6f6fb;color:#32284a}
+.pkSlot:first-child{background:linear-gradient(110deg,#fff7cf,#fffaf0)}
+.pkSlot i{flex:none;font-style:normal;display:grid;place-items:center;font-weight:900;font-size:16px;width:30px;height:30px;border:2px solid #eab73f;background:#ffdb55;border-radius:50%;color:#624200}
+.pkSlot:nth-child(2) i{background:#e3eaf4;border-color:#b8c7da;color:#34475e}
+.pkSlot:nth-child(3) i{background:#f7c294;border-color:#dd9257;color:#6d300c}
+.pkSlot b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px;min-width:0}
+.pkSlot .pkFree{font-size:14px;font-weight:600;color:#6b637c}
+.pkUnit{margin-left:auto;white-space:nowrap;font-weight:750;font-size:14px;gap:4px}
+.pkUnit strong{font-size:22px;letter-spacing:-.03em;line-height:1}
+.pkStatus{grid-column:1/-1;font-size:15px;padding:10px 0;color:#5a5474}
+.pkStatus button,#pkOld summary{color:#523191;font-weight:700;font-size:14px;padding:8px;cursor:pointer}
+#pkOld{margin-top:9px;font-size:14px;color:#59546d}
+#pkOldList:empty{display:none}
+#pkSlope{position:absolute;display:inline-flex;align-items:center;gap:6px;top:calc(var(--top) + 57px);left:var(--edge);padding:6px 11px;color:white;background:#153551e8;box-shadow:0 2px 5px #02264122;border:1px solid #ffffff52;border-radius:20px;pointer-events:none;font-size:14px;font-weight:730;z-index:2}
+#pkSlope[hidden],#gShell.charging #pkSlope,#gShell.inFlight #pkSlope{display:none}
+#pkDown{display:block;color:#9effe9;height:18px;width:18px;transform-origin:50% 50%}
+#pkLineHelp{font-size:14px;line-height:1.6;margin:12px 0 0;color:#544278}
+@media(max-width:1040px) and (min-width:741px){
+ #info .intro{align-items:flex-start;flex-wrap:wrap}
+ #info .actions{margin-left:auto}
+}
+@media(max-width:910px){
+ #pkSlots,#pkOldList{grid-template-columns:1fr;gap:5px}
+ .pkSlot{min-height:44px;padding:8px 12px;border-radius:11px}
+ .pkUnit strong{font-size:20px}
+ .pkSlot i{width:27px;height:27px}
+}
+@media(max-width:740px){
+ #info #pkPlay{grid-column:1/-1;width:100%}
+ #info #pkPlay button{font-size:15px;padding-inline:6px;gap:5px}
+ #pkPlay svg{width:20px;height:20px}
+ .pkModes button{min-width:58px;padding-inline:10px}
+ .pkTitle{font-size:17px}
+ #pkLadder{margin-top:16px;padding-top:12px}
+ .pkAside{gap:4px 8px}
+ #pkSlope{top:calc(var(--top) + 49px);font-size:13px}
+}
+@media(max-width:355px){#pkPlay svg,.pkTitle svg{display:none}.pkTitle{font-size:16px}.pkModes button{min-width:52px}.pkLHead{gap:4px}}
+@media(max-height:440px){#pkSlope{top:calc(var(--top) + 47px);font-size:12px;padding:3px 8px}}
+@media print{#pkPlay,#pkLadder,#pkLineHelp{display:none!important}}
 
 </style>
 </head>
@@ -290,11 +354,20 @@ dialog{width:min(460px,calc(100% - 32px));border:0;border-radius:24px;padding:25
 <div class="intro">
 <div><h1 id="name" aria-live="polite"></h1><div class="facts" id="facts"></div></div>
 <div class="actions">
-<button id="challenge" class="challenge" aria-haspopup="dialog"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h8q4 0 5 5l1 6q-.3 4-4 2l-3-3H9l-3 3q-4 2-4-2l1-6Q4 6 8 6Z"/><path d="M6.5 11h4m-2-2v4m7-1h.1m2-2h.1"/></svg>下場挑戰</button>
+<div id="pkPlay"><button id="challenge" class="challenge" aria-haspopup="dialog"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h8q4 0 5 5l1 6q-.3 4-4 2l-3-3H9l-3 3q-4 2-4-2l1-6Q4 6 8 6Z"/><path d="M6.5 11h4m-2-2v4m7-1h.1m2-2h.1"/></svg>練習挑戰</button>
+<button type="button" id="proLeague" aria-haspopup="dialog"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ffe476" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 5 4 5-8 5 8 5-4-3 10H5Z" fill="#f7bc29" fill-opacity=".36"/><path d="M6 21h12M12 11v2"/></svg>職業聯盟</button></div>
 <button class="favBtn discovery" data-icon="heart" id="fav" aria-label="收藏球場" aria-pressed="false"></button>
 <button class="shareBtn" id="share" data-icon="share" aria-label="分享球場"><span>分享球場</span></button>
 </div></div>
+<p id="pkLineHelp" hidden>若 LINE 跟著下滑，請用選單在外部瀏覽器開啟。也能點白球，再點球道出桿。</p>
 <details id="detail"><summary><span id="detailTitle">查看詳細資訊</span><span data-icon="down"></span></summary><div id="detailBody"></div></details>
+<section id="pkLadder" aria-labelledby="pkCaption">
+ <div class="pkLHead"><div class="pkTitle" id="pkCaption"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M6 3H2q0 8 5 8M18 3h4q0 8-5 8M12 15v5m-5 1h10"/><path d="M6 2h12v6a6 7 0 0 1-12 0Z" fill="#ffda39"/></svg>本場前三名</div>
+ <div class="pkModes" role="group" aria-label="選擇排行榜"><button type="button" id="pkPracticeTab" aria-pressed="true" aria-controls="pkSlots">練習</button><button type="button" id="pkProTab" aria-pressed="false" aria-controls="pkSlots">職業</button></div></div>
+ <div class="pkAside"><span id="pkCycle"></span><span id="pkSource"></span></div>
+ <div id="pkSlots" aria-live="polite" aria-atomic="true"></div>
+ <details id="pkOld" hidden><summary>查看這台裝置的練習紀錄</summary>舊版只保存暱稱和桿數，這些紀錄留在本機。<div id="pkOldList"></div></details>
+</section>
 </div></article>
 <div id="drawRow"><button id="draw" class="primary" data-icon="shuffle">隨機產生</button></div>
 <section id="library" aria-label="球場圖庫">
@@ -320,7 +393,7 @@ dialog{width:min(460px,calc(100% - 32px));border:0;border-radius:24px;padding:25
 <p class="note" id="copyNote" role="status"></p>
 </dialog>
 <div id="toast" hidden role="status"></div>
-<dialog id="game" aria-label="下場挑戰">
+<dialog id="game" aria-label="迷你高爾夫挑戰">
  <div id="gShell">
   <div id="gField">
    <canvas id="gGround" aria-hidden="true"></canvas>
@@ -333,6 +406,7 @@ dialog{width:min(460px,calc(100% - 32px));border:0;border-radius:24px;padding:25
    <div class="gTitle"><b id="gCourse"></b><div id="gSubtitle"><span id="gHole"></span><span id="gStroke"></span></div></div>
    <button id="gRank" class="roundG" title="本機前三名" aria-label="本機前三名"><span id="gTotal"></span></button>
   </div>
+  <div id="pkSlope" hidden><svg id="pkDown" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1 18 18 10 14 2 18Z"/></svg><span id="pkGrade"></span></div>
   <div class="gameSide">
    <button id="gAudio" class="gIcon roundG" aria-label="切換音效"></button>
    <button id="gHelp" class="gIcon roundG" aria-label="玩法說明">?</button>
@@ -348,7 +422,7 @@ dialog{width:min(460px,calc(100% - 32px));border:0;border-radius:24px;padding:25
     <div id="gTutorial"></div><div id="gCue" role="status" hidden></div>
     <button id="gAbort" hidden>取消蓄力</button>
   </div>
-  <div id="gReview" hidden><b>球路重播</b><button id="gReturnScore">回成績單</button></div>
+  <div id="gReview" hidden><b id="pkReplayTitle">球路重播</b><button id="gReturnScore">回成績單</button></div>
  </div>
  <div id="gShade" hidden>
   <div id="gSheet" tabindex="-1">
@@ -847,7 +921,7 @@ function drawRandom(except){
  return pool.length?pool[Math.floor(Math.random()*pool.length)]:courses[0]
 }
 function show(c,scroll=false){
- item=c;$('focus').hidden=!c;$('missing').hidden=!!c;
+ item=c;$('focus').hidden=!c;$('missing').hidden=!!c;document.dispatchEvent(new Event('pkCourseChanged'));
  if(!c){document.title='球場未收錄 ｜ ONE TWO PK!';drive();return}
  document.title=c.name+' ｜ ONE TWO PK! 迷你高爾夫';
  playing=!reduced.matches;pose=-.45;lift=.62;
@@ -903,10 +977,10 @@ for(const id of filterIds)$(id).addEventListener(id==='search'?'input':'change',
 $('reset').onclick=reset;
 function library(fav){owns=fav;reset();$('library').scrollIntoView({behavior:reduced.matches?'instant':'smooth'})}
 $('mine').onclick=()=>library(!owns);$('all').onclick=()=>library(false);
-function pageLink(){
+function pageLink(pro=$('pkProTab')?.getAttribute('aria-pressed')==='true'){
  if(!/^https?:$/.test(location.protocol)||location.href==='about:srcdoc')return '';
  const dest=new URL(location.origin+location.pathname);
- dest.searchParams.set('play',item.key);return dest.href
+ dest.searchParams.set('play',item.key);dest.searchParams.set('openExternalBrowser','1');if(pro)dest.searchParams.set('mode','pro');return dest.href
 }
 const pop=$('pop');
 $('share').onclick=()=>{
@@ -947,6 +1021,58 @@ route();
 // Same fixed-step integrator for the player, challenge links and server adjudication.
 // SI units. New strokes append 2 to [bearing * 10, flat-roll cm, release offset].
 // Existing three-number shots keep their original straight launch and error scale.
+// Taipei Mondays start a new league. A round or replay always retains its original period.
+function leagueWeek(now=Date.now()){
+ const d=new Date(now+28800000);
+ d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
+ return d.toISOString().slice(0,10)
+}
+function validWeek(w){
+ if(typeof w!=='string'||!/^20\d\d-\d\d-\d\d$/.test(w))return false;
+ const t=Date.parse(w+'T00:00:00+08:00');
+ return Number.isFinite(t)&&leagueWeek(t)===w
+}
+function leagueRange(w){
+ if(w==='all')return '歷來最佳';
+ const end=new Date(Date.parse(w+'T00:00:00Z')+6*86400000).toISOString().slice(0,10);
+ return w.slice(5).replace('-','/')+' – '+end.slice(5).replace('-','/')
+}
+// One immutable height function for drawing, aiming, scoring and replay. Metres.
+function terrainFor(key,j,h,week){
+ let seed=2166136261;
+ for(const ch of 'h1|'+key+'|'+j+'|'+week)seed=Math.imul(seed^ch.charCodeAt(0),16777619)>>>0;
+ const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ const [ox,oz]=h.cup,tx=ox-h.tee[0],tz=oz-h.tee[1];
+ const dir=Math.atan2(tz,tx),side=rand()<.5?-1:1;
+ const style=Math.floor(rand()*4),name=['側坡','波丘','鞍部','雙嶺'][style];
+ const cap=.092+.038*rand();
+ const W=(angle,lambda,weight,phase)=>{
+  const k=2*Math.PI/lambda,t=angle+dir;
+  return [Math.cos(t)*k,Math.sin(t)*k,cap*weight/k,phase,Math.sin(phase)]
+ };
+ const a=side*(Math.PI/2+(rand()-.5)*.48);
+ const L=style===0?3.7:style===1?2.2:style===2?3.1:1.65;
+ const drift=rand()*.9-.45;
+ const waves=[
+  W(a,L+rand()*.7,style===0?.67:.45,drift+(rand()<.5?0:Math.PI)),
+  W((rand()-.5)*1.1,style===3?1.15+rand()*.5:1.8+rand()*1.45,style===0?.21:.35,rand()*6.283),
+  W(side*(.6+.45*rand()),1.08+rand()*.68,style===0?.12:.20,rand()*6.283)
+ ];
+ function sample(x,z){
+  let y=0,sx=0,sz=0;const X=x-ox,Z=z-oz;
+  for(let i=0;i<waves.length;i++){
+   const r=waves[i],p=X*r[0]+Z*r[1]+r[3],v=r[2]*Math.cos(p);
+   y+=r[2]*(Math.sin(p)-r[4]);sx+=r[0]*v;sz+=r[1]*v
+  }
+  return [y,sx,sz]
+ }
+ return {sample,name,week,cap}
+}
+function playCourse(course,week){
+ if(week==='all')return course;
+ if(!validWeek(week))throw Error('無效賽週');
+ return {...course,week,holes:course.holes.map((h,i)=>({...h,relief:terrainFor(course.key,i,h,week)}))}
+}
 function makePutt(){
  const rad=Math.PI/180,coeff=1.08,dt=1/240,limit=15,cache=new WeakMap();
  function geometry(h){
@@ -968,7 +1094,7 @@ function makePutt(){
   }
   return false
  }
- function surface(h,x,z){
+ function baseSurface(h,x,z){
   for(const r of h.ramps)if(x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3]){
    const k=r[6]==='x'?0:1,slope=(r[5]-r[4])/(r[k+2]-r[k]);
    return [r[4]+slope*((k?z:x)-r[k]),k?0:slope,k?slope:0]
@@ -976,6 +1102,12 @@ function makePutt(){
   return FLAT
  }
  const FLAT=[0,0,0];
+ function surface(h,x,z){
+  const ramp=baseSurface(h,x,z);
+  if(!h.relief)return ramp;
+  const p=h.relief.sample(x,z);
+  p[0]+=ramp[0];p[1]+=ramp[1];p[2]+=ramp[2];return p
+ }
  function deviation(e,rule=2){return Math.sign(e)*Math.max(0,Math.abs(e)-13)/87*(rule===2?25:8.5)}
  const norm=a=>((Math.round(a)%3600)+3600)%3600;
  function strike(h,from,input,record=true){
@@ -1014,7 +1146,7 @@ function makePutt(){
    const dx=h.cup[0]-x,dz=h.cup[1]-z,dist2=dx*dx+dz*dz;
    if(dist2<.085**2 && (speed<1.48 || (dist2<.049**2&&speed<2.15))){x=h.cup[0];z=h.cup[1];sunk=true}
    if(!onGreen(h.floors,x,z))out=true;
-   const stop=sunk||out||(vx*vx+vz*vz<.012**2&&!s[1]&&!s[2])||i===1400;
+   const stop=sunk||out||(vx*vx+vz*vz<.012**2&&(h.relief?s[1]*s[1]+s[2]*s[2]<(coeff/6.7)**2:!s[1]&&!s[2]))||i===1400;
    if(record&&(i%4===0||hit||stop))frames.push([i*dt,x,z,s[0],hit]);
    if(stop)break
   }
@@ -1119,9 +1251,9 @@ function makeTouch(){
 }
 
 // A standalone page has no score service. Do not contact the private game.
-function makeScoreLink(G){
+function makeLocalScoreLink(G){
  const memory=new Map();
- const key=c=>'onetwopk:putt-v1:'+c.key;
+ const key=c=>c.week?'onetwopk:pro-h1:'+c.week+':'+c.key:'onetwopk:putt-v1:'+c.key;
  let persistent=true;
  try{localStorage.getItem('onetwopk:putt-v1')}catch{persistent=false}
  function read(c){
@@ -1158,6 +1290,43 @@ function makeScoreLink(G){
  }
  return {get title(){return persistent?'本機前三名':'本頁前三名'},read,post}
 }
+// Same keys as 1.13 for existing on-device practice records. Never publish them silently.
+function makeScoreLink(G){
+ const local=makeLocalScoreLink(G);
+ const api=document.querySelector('meta[name="pk-score-service"]')?.content||'';
+ const enabled=/^https:\/\/[a-z0-9-]+\.supabase\.co\/functions\/v1\/pk-scores$/.test(api)&&location.protocol==='https:'&&window.top===window;
+ let sync=0;
+ const day=()=>leagueWeek(Date.now()+sync);
+ function checked(rows,c){
+  if(!Array.isArray(rows)||rows.length>3||rows.some(r=>!r||!r.nick||G.nickname(r.nick)!==r.nick||!Number.isInteger(r.strokes)||r.strokes<c.holes.length||r.strokes>G.limit*c.holes.length))throw Error('榜單資料不完整');
+  return rows
+ }
+ async function call(c,body){
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),10500);
+  try{
+   const q=new URL(api),mode=c.week?'pro':'practice',period=c.week||'all';
+   q.searchParams.set('course',c.key);q.searchParams.set('mode',mode);q.searchParams.set('period',period);
+   const r=await fetch(q,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal,...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
+   const data=await r.json();
+   if(Number.isSafeInteger(data.now))sync=data.now-Date.now();
+   if(!r.ok||data.error)throw Error(data.error||'暫時連不上全站榜');
+   if(data.course!==c.key||data.mode!==mode||data.period!==period)throw Error('賽週或球場不一致');
+   checked(data.top,c);
+   if(body&&(!Number.isInteger(data.rank)||data.rank<0||data.rank>3))throw Error('名次未確認');
+   return data
+  }finally{clearTimeout(timer)}
+ }
+ return {
+  day,enabled,local,
+  get title(){return enabled?'全站前三名':local.title},
+  async read(c){return enabled?(await call(c)).top:local.read(c)},
+  async post(c,body){
+   if(c.week&&day()!==c.week)return {error:'這一週已結算，仍可分享這輪球路。再來一輪會進入新賽週。'};
+   if(!enabled)return local.post(c,body);
+   try{return await call(c,body)}catch(e){return {error:e.name==='AbortError'?'連線逾時，請再試一次。':e.message.slice(0,96)}}
+  }
+ }
+}
 
 // Pinhole camera and metre-scale meshes. Both drawing paths use the same world and lens.
 const PARK= new Image();
@@ -1193,6 +1362,100 @@ function turf(){
 }
 let rye;
 const rgb=hex=>[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16)/255);
+// Contours show each 2 cm of elevation. Short chevrons point down the grade.
+function terrainInk(g,hole,tx,tz,span){
+ const field=hole.relief,n=152,tile=canvasOf(n),c=tile.getContext('2d'),dots=c.createImageData(n,n);
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+  const [y,a,b]=field.sample(tx+(i+.5)*span/n,tz+(j+.5)*span/n);
+  const light=clamp(-a*4.6-b*3.1,-.53,.53);
+  const ring=Math.max(0,1-Math.abs(y/.02-Math.round(y/.02))*10);
+  const bright=light>0,idx=4*(j*n+i);
+  dots.data.set([bright?243:6,bright?255:61,bright?155:39,Math.round(128*Math.abs(light)+47*ring)],idx)
+ }
+ c.putImageData(dots,0,0);
+ for(const ring of hole.floors){
+  g.save();path(g,ring,true);g.clip();
+  g.drawImage(tile,tx,tz,span,span);g.lineCap='round';g.lineJoin='round';
+  for(let x=tx+.17;x<tx+span;x+=.285)for(let z=tz+.16;z<tz+span;z+=.285){
+   const [,a,b]=field.sample(x,z),s=Math.hypot(a,b);
+   if(s<.028||Math.hypot(x-hole.cup[0],z-hole.cup[1])<.16||Math.hypot(x-hole.tee[0],z-hole.tee[1])<.095)continue;
+   g.save();g.translate(x,z);g.rotate(Math.atan2(-b,-a));g.globalAlpha=Math.min(.78,.24+4.6*s);
+   for(let i=0;i<(s>.081?2:1);i++){
+    const u=.015-i*.03;
+    line(g,[[u-.026,-.019],[u,0],[u-.026,.019]],'#0b543874',.012);
+    line(g,[[u-.026,-.019],[u,0],[u-.026,.019]],'#edffef',.005)
+   }
+   g.restore()
+  }
+  g.restore()
+ }
+}
+function terrainMesh(field,tx,tz,span,face,rough){
+ const N=Math.min(182,Math.max(54,Math.ceil(span/.055))),step=span/N;
+ const height=(x,z)=>{
+  const d=Math.min(x-tx,z-tz,tx+span-x,tz+span-z);
+  return d<=0?0:field.sample(x,z)[0]*soft(d/.50)
+ };
+ let prev=null;
+ for(let i=0;i<=N;i++){
+  const x=tx+i*step,row=[];
+  for(let j=0;j<=N;j++){
+   const z=tz+step*j;row.push([x,height(x,z)-.0003,z]);
+   if(i&&j)face([prev[j-1],prev[j],row[j],row[j-1]],rough,1)
+  }
+  prev=row
+ }
+ function side(a,b,u,v){face([[a,-.0003,b],[u,-.0003,b],[u,-.0003,v],[a,-.0003,v]],rough,1)}
+ side(-70,-70,tx,70);side(tx+span,-70,70,70);side(tx,-70,tx+span,tz);side(tx,tz+span,tx+span,70);
+ return height
+}
+// Render a rolling strip of turf from the same field if WebGL is unavailable.
+function reliefFallback(g,sc,v){
+ const S=sc.sod,step=Math.max(.044,sc.span/105),size=S.width,scale=size/sc.span;
+ const a=Math.ceil(1.50*sc.span/step),w=v.w,h=v.h,range=Math.min(a,Math.ceil(10/step));
+ const uv=(x,z)=>[(x-sc.tx)*scale,(z-sc.tz)*scale];
+ const patch=(P,Q,R,S1)=>{
+  const u=P[0],l=P[1],v1=Q[0]-u,v2=Q[1]-l,w1=R[0]-u,w2=R[1]-l;
+  const A=P[3],B=P[4],X=Q[3]-A,Y=Q[4]-B,J=R[3]-A,K=R[4]-B,D=X*K-Y*J;
+  if(!D)return;
+  const m=(v1*K-w1*Y)/D,n=(v2*K-w2*Y)/D,o=(w1*X-v1*J)/D,p=(w2*X-v2*J)/D;
+  g.save();g.beginPath();g.moveTo(u,l);g.lineTo(Q[0],Q[1]);g.lineTo(S1[0],S1[1]);g.lineTo(R[0],R[1]);g.closePath();g.clip();
+  g.transform(m,n,o,p,u-m*A-o*B,l-n*A-p*B);
+  g.drawImage(S,0,0);g.restore()
+ };
+ const top=Math.max(0,v.horizon);
+ g.fillStyle=sc.rough;g.fillRect(0,top,w,h-top);
+ let last=null;
+ for(let k=range;k>=-range;k--){
+  const f=k*step,baseX=v.x+f*v.dx,baseZ=v.z+f*v.dz;
+  if(f*v.cs+(v.y+.20)*v.sn<.02)break;
+  const row=[],n=Math.ceil((Math.max(0,f)*v.cs+(v.y+.25)*v.sn)*w*.51/v.lens/step)+1;
+  for(let j=-n;j<=n;j++){
+   const x=baseX-j*step*v.dz,z=baseZ+j*step*v.dx;
+   const xy=v.P([x,z],sc.height(x,z)),q=uv(x,z);
+   const Q=[...xy,...q];row[j]=Q;
+   if(!last||!last[j]||!last[j-1]||!row[j-1])continue;
+   const P=row[j-1],R=last[j-1],U=last[j];
+   if(Math.min(P[2],Q[2],R[2],U[2])<.018||Math.max(q[0],q[1])>size+24||Math.min(...q)<-24)continue;
+   if(Math.min(P[1],Q[1],R[1],U[1])>h||Math.max(P[1],Q[1],R[1],U[1])<0)continue;
+   patch(P,Q,R,U)
+  }
+  last=row
+ }
+}
+function aimFloor(v,u,b,field){
+ if(!field)return v.ground(u,b);
+ const q=(b-v.h/2)/v.lens,r=(u-v.w/2)/v.lens;
+ const sy=v.sn+q*v.cs,f=v.cs-q*v.sn;
+ if(sy<=.001)return v.ground(u,b);
+ const xy=t=>[v.x+t*(v.dx*f-v.dz*r),v.z+t*(v.dz*f+v.dx*r)];
+ let lo=0,hi=Math.min(80,Math.max(.08,(v.y+.24)/sy));
+ for(let k=0;k<18;k++){
+  const t=(lo+hi)/2,p=xy(t);
+  if(v.y-t*sy>field.sample(...p)[0])lo=t;else hi=t
+ }
+ return xy((lo+hi)/2)
+}
 function stageGeometry(hole){
  const all=hole.floors.flat(),xx=all.map(p=>p[0]),zz=all.map(p=>p[1]);
  const minX=Math.min(...xx),minZ=Math.min(...zz),maxX=Math.max(...xx),maxZ=Math.max(...zz),cx=(minX+maxX)/2,cz=(minZ+maxZ)/2;
@@ -1209,6 +1472,7 @@ function stageGeometry(hole){
   }
   g.restore()
  }
+ if(hole.relief)terrainInk(g,hole,tx,tz,span);
  const segments=[];
  for(const chain of hole.walls)for(let i=1;i<chain.length;i++)segments.push([chain[i-1],chain[i]]);
  g.lineJoin=g.lineCap='round';
@@ -1222,10 +1486,12 @@ function stageGeometry(hole){
  const verts=[],faces=[];
  function v(p,t,k){verts.push(...p,...t,k)}
  function face(points,t,k=0,colors=null){
+  if(k!==1&&hole.relief)points=points.map(([x,y,z])=>[x,y+hole.relief.sample(x,z)[0],z]);
   if(k!==1)faces.push([points,t,k]);
   for(let i=2;i<points.length;i++)for(let j of [0,i-1,i])v(points[j],colors?colors[j]:rgb(t),k)
  }
- face([[-70,-.0003,-70],[70,-.0003,-70],[70,-.0003,70],[-70,-.0003,70]],rough,1);
+ const height=hole.relief?terrainMesh(hole.relief,tx,tz,span,face,rough):null;
+ if(!height)face([[-70,-.0003,-70],[70,-.0003,-70],[70,-.0003,70],[-70,-.0003,70]],rough,1);
  const mixColor=(a,b,u)=>a.map((n,i)=>lerp(n,b[i],u));
  const byteColor=c=>'#'+c.map(v=>Math.round(clamp(v,0,1)*255).toString(16).padStart(2,'0')).join('');
  function plastic(nx,ny,nz,palette){
@@ -1248,7 +1514,9 @@ function stageGeometry(hole){
  for(const [a,b] of segments){
   const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.001)continue;
   const t=Math.min(.22,.036/L);
-  tube(a,b,t,1-t,.0235,ivory);
+  const count=hole.relief?Math.ceil(L/.12):1;
+  if(count===1)tube(a,b,t,1-t,.0235,ivory);
+  else for(let m=0;m<count;m++)tube(a,b,t+(1-2*t)*m/count,t+(1-2*t)*(m+1)/count,.0235,ivory);
   tube(a,b,0,t*.81,.028,indigo);tube(a,b,1-t*.81,1,.028,indigo);
   for(const [p,q] of [[a,b],[b,a]]){
    const rim=[];
@@ -1283,7 +1551,7 @@ function stageGeometry(hole){
    face([pt(k,v,.001),pt(k+d,.5,.001),pt(k+d+.062,.5,.001),pt(k+.062,v,.001)],'#fffce1',3)
   }
  }
- return {verts:new Float32Array(verts),faces,mat,tx,tz,span,cx,cz,rough,cup,all,segments,minX,maxX,minZ,maxZ}
+ return {height,verts:new Float32Array(verts),faces,mat,tx,tz,span,cx,cz,rough,cup,all,segments,minX,maxX,minZ,maxZ}
 }
 function GPU(canvas){
  let gl;
@@ -1371,6 +1639,7 @@ function fallbackTerrain(g,scene,v){
   t.globalCompositeOperation='overlay';t.globalAlpha=.7;
   for(let x=0;x<size;x+=step)for(let y=0;y<size;y+=step)t.drawImage(rye,x,y,step,step)
  }
+ if(scene.height)reliefFallback(g,scene,v);else{
  if(!scene.baked||scene.turn!==v.yaw){
   const buffer=scene.baked??=canvasOf(n),t=buffer.getContext('2d');
   t.resetTransform();t.fillStyle=scene.rough;t.fillRect(0,0,n,n);t.translate(n/2,n/2);
@@ -1395,6 +1664,7 @@ function fallbackTerrain(g,scene,v){
   const step=380,offX=((v.z*800+v.yaw*350)%step+step)%step,offY=((v.x*550)%step+step)%step;
   for(let a=-offX;a<w;a+=step)for(let b=-offY;b<h;b+=step)g.drawImage(rye,a,b,step,step);
   g.restore()
+ }
  }
  const set=[];
  for(const [points,t,material] of scene.faces){
@@ -1645,24 +1915,96 @@ function leave(){
  if(['swing','flight','celebrate'].includes(phase))return;
  box.close()
 }
+let pinned=null;
+function stopPage(e){
+ if(!box.open||shade||!e.cancelable)return;
+ if(pad.contains(e.target)||hold||drag)e.preventDefault()
+}
+function lockPage(){
+ if(pinned)return;
+ pinned=[window.scrollX,window.scrollY];
+ const root=document.documentElement;
+ root.style.setProperty('--pk-top',-pinned[1]+'px');root.classList.add('pkHold');
+ document.addEventListener('touchmove',stopPage,{passive:false,capture:true});
+}
+function freePage(){
+ if(!pinned)return;
+ document.removeEventListener('touchmove',stopPage,true);
+ const root=document.documentElement,[x,y]=pinned;pinned=null;
+ const before=root.style.scrollBehavior;root.style.scrollBehavior='auto';root.classList.remove('pkHold');root.style.removeProperty('--pk-top');
+ window.scrollTo(x,y);root.style.scrollBehavior=before;
+}
+let proTab=new URLSearchParams(location.search).get('mode')==='pro',loadingPage=0,shownWeek='';
+function ladderHTML(list){
+ return [0,1,2].map(i=>{
+  const r=list[i];
+  return '<div class="pkSlot"><i aria-label="第 '+(i+1)+' 名">'+(i+1)+'</i>'+(r?'<b>'+esc(r.nick)+'</b><span class="pkUnit"><strong>'+r.strokes+'</strong>桿</span>':'<b class="pkFree">等待挑戰</b>')+'</div>'
+ }).join('')
+}
+async function ladder(quiet=false,retried=false){
+ const tag=++loadingPage,b=item;
+ if(!b)return;
+ const week=proTab?scoresLink.day():'all';
+ shownWeek=week;
+ $('pkPracticeTab').setAttribute('aria-pressed',String(!proTab));
+ $('pkProTab').setAttribute('aria-pressed',String(proTab));
+ $('pkCycle').textContent=proTab?leagueRange(week)+' · 台灣週一 00:00 換場':'練習 · 歷來最佳';
+ const legacy=scoresLink.enabled&&!proTab?scoresLink.local.read(b):[];
+ $('pkOld').hidden=!legacy.length;$('pkOldList').innerHTML=legacy.length?ladderHTML(legacy):'';
+ $('pkSource').textContent=scoresLink.title.slice(0,2)+' · 總桿越少越好';
+ if(!quiet)$('pkSlots').innerHTML='<div class="pkStatus">讀取排名中…</div>';
+ try{
+  const list=await scoresLink.read(playCourse(b,week));
+  if(tag!==loadingPage||item!==b)return;
+  if(proTab&&week!==scoresLink.day()&&!retried)return ladder(false,true);
+  $('pkSlots').innerHTML=ladderHTML(list)
+ }catch{
+  if(tag===loadingPage)$('pkSlots').innerHTML='<div class="pkStatus">目前無法讀取全站榜。<button type="button" id="pkAgain">重試</button></div>';
+  if(tag===loadingPage&&$('pkAgain'))$('pkAgain').onclick=()=>ladder()
+ }
+}
+function selectLadder(pro){proTab=pro;ladder()}
+function gradeHUD(){
+ const pro=!!hole?.relief;
+ $('pkSlope').hidden=!pro;
+ if(!pro)return;
+ const p=G.surface(hole,...pos),d=Math.hypot(p[1],p[2])*100;
+ const down=Math.atan2(-p[2],-p[1])-angle;
+ const t=hole.relief.name+' · '+(d<.45?'近乎平坦':'下坡 '+d.toFixed(1)+'%');
+ if($('pkGrade').textContent!==t)$('pkGrade').textContent=t;
+ $('pkDown').style.opacity=d<.45?'0':'1';$('pkDown').style.transform='rotate('+down.toFixed(3)+'rad)'
+}
+function courseHeader(){
+ $('gCourse').textContent=(c.week?'職業 · ':'練習 · ')+c.name;
+ $('gRank').title=scoresLink.title;$('gRank').setAttribute('aria-label',scoresLink.title);
+}
+$('pkPracticeTab').onclick=()=>selectLadder(false);
+$('pkProTab').onclick=()=>selectLadder(true);
+$('pkLineHelp').hidden=!/\bLine\//i.test(navigator.userAgent);
+document.addEventListener('pkCourseChanged',()=>ladder());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!box.open)ladder(true)});
+addEventListener('storage',e=>{if(!box.open&&(!e.key||e.key.startsWith('onetwopk:')))ladder(true)});
+setInterval(()=>{if(!document.hidden&&!box.open&&item&&((proTab&&shownWeek!==scoresLink.day())||scoresLink.enabled))ladder(true)},30000);
+ladder();
 function closeGame(){
+ if(box.open)return;freePage();ladder();
  gameId++;boardId++;replay=null;$('gPanel').hidden=false;$('gReview').hidden=true;cancelAnimationFrame(anim);anim=0;hold=drag=null;phase='welcome';shade='';map=null;drive();requestAnimationFrame(repaint)
 }
 box.addEventListener('cancel',e=>{e.preventDefault();leave()});
 box.addEventListener('close',closeGame);
 $('gClose').onclick=$('gDismiss').onclick=leave;
 function board(){
- return '<div class="gBoard"><div class="gBoardHead"><b>'+trophy+' <span id="gBoardTitle">'+scoresLink.title+'</span></b><small>總桿越少越好 · 同桿先留名優先</small></div><div class="gStandings" id="gStandings" aria-live="polite"></div></div>'
+ return '<div class="gBoard"><div class="gBoardHead"><b>'+trophy+' <span id="gBoardTitle">'+scoresLink.title+'</span></b><small>'+(c.week?leagueRange(c.week)+' · ':'')+'同桿先留名優先</small></div><div class="gStandings" id="gStandings" aria-live="polite"></div></div>'
 }
 function paintBoard(){
  const holder=$('gStandings');if(!holder)return;
- $('gBoardTitle').textContent=scoresLink.title;
+ $('gBoardTitle').textContent=(c.week?'職業':'練習')+' · '+scoresLink.title;
  holder.innerHTML=top===null?'<p class="gEmpty">'+(loadingTop?'讀取紀錄中…':'排行榜暫時離線 <button id="gReload">重試</button>')+'</p>':top.length?top.map((r,i)=>`<div class="gStanding"><i>${i+1}</i><b>${esc(r.nick)}</b><strong>${r.strokes} 桿</strong></div>`).join(''):'<p class="gEmpty">還沒有人上榜，來拿第一面獎牌！</p>';
  if($('gReload'))$('gReload').onclick=loadBoard;
  if(shade==='finish'&&$('gEntry')&&!submitted&&!entryBusy){
   const qualify=!top||top.length<3||currentScore.total<top.at(-1).strokes;
   $('gEntry').hidden=!qualify;
-  $('gNote').textContent=qualify?'挑戰前三名 · 只留暱稱，請勿填寫真名':'前三名門檻為 '+top.at(-1).strokes+' 桿，這輪依然可以分享。'
+  $('gNote').textContent=qualify?(scoresLink.enabled?'暱稱和桿數將公開，請勿填真名':'本機留名 · 請勿填寫真名'):'前三名門檻為 '+top.at(-1).strokes+' 桿，這輪依然可以分享。'
  }
 }
 async function loadBoard(){
@@ -1671,27 +2013,34 @@ async function loadBoard(){
  catch{if(tag===boardId)top=null}
  finally{if(tag===boardId){loadingTop=false;paintBoard()}}
 }
-function openGame(link){
+function openGame(link,professional=false){
  if(!item||box.open)return;
  hole=null;pos=null;map=null;
  viewModeGame='near';perch=0;phase="initial";replay=null;ball.hidden=false;
- c=item;top=null;$('gCourse').textContent=c.name;volume();
- box.showModal();drive();$('gShade').hidden=false;
+ proTab=professional;
+ c=playCourse(item,proTab?scoresLink.day():'all');top=null;courseHeader();volume();
+ box.showModal();lockPage();drive();$('gShade').hidden=false;
  if(link){
   try{
    if(link.length>3200)throw Error();
    let obj=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(link.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0))));
    if(!Array.isArray(obj))throw Error();
    if(obj[0]===1&&obj.length===4&&[0,1].includes(obj[1]))obj=[2,obj[2],obj[3]];
-   if(obj[0]!==2||obj.length!==3)throw Error();
+   if(obj[0]===3&&obj.length===4&&validWeek(obj[3])){
+    c=playCourse(item,obj[3]);proTab=true
+   }else if(obj[0]===2&&obj.length===3){c=item;proTab=false}
+   else throw Error();
+   courseHeader();
    let v=G.verify(c,obj[2]);if(!v)throw Error();
    currentScore={...v,nick:G.nickname(obj[1]),shots:obj[2]};phase='shared';result(true);loadBoard();
   }catch{phase='invalid';overlay('invalid','<h2>無法確認這張成績單</h2><p class="gIntro">連結不完整，或球場版本已更動。</p><div class="gBtns"><button class="gBtn gMain" id="gTry">自己來一輪</button></div>');$('gTry').onclick=begin}
  }else begin();
  if(shade)backdrop()
 }
-$('challenge').onclick=()=>openGame(null);
+$('challenge').onclick=()=>openGame(null,false);
+$('proLeague').onclick=()=>openGame(null,true);
 function begin(){
+ c=playCourse(item,proTab?scoresLink.day():'all');courseHeader();top=null;
  wake();beep(523);beep(784,.14,.09);
  gameId++;index=0;shots=c.holes.map(()=>[]);entryBusy=false;submitted='';currentScore=null;
  round=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
@@ -1744,7 +2093,7 @@ function promptAim(){
 }
 function updateHud(){
  const launch=['swing','flight','celebrate'].includes(phase),ready=phase==='aim',busy=phase==='holding';
- $('gHole').textContent='第 '+(index+1)+' / '+c.holes.length+' 洞';
+ gradeHUD();$('gHole').textContent='第 '+(index+1)+' / '+c.holes.length+' 洞';
  $('gStroke').textContent='第 '+(shots[index].length+(ready||busy||phase==='review'?1:0))+' 桿';
  $('gTotal').innerHTML=trophy+'<b>'+total()+'</b> 桿';
  $('gShell').classList.toggle('inFlight',launch);
@@ -1778,6 +2127,7 @@ $('gHelp').onclick=()=>{
  if(phase!=='aim')return;
  overlay('rules',`<div class="gEyebrow">ONE TWO PK!</div><h2>怎麼打？</h2>
  <ol class="gLessons">
+ ${c.week?'<li><b>職業聯盟 · '+leagueRange(c.week)+'</b>地面箭頭指向下坡，雙箭頭代表較陡。等高線每隔 2 公分高度一條。左上角顯示球位附近的坡度。台灣時間週一 00:00 換新地形，跨週結束的球局仍可分享。</li>':''}
  <li><b>滑動球道，瞄準路線</b>左右轉向，上下改變預計滾動距離。點球道也能瞄準。藍線預覽球路，金色是反彈。</li>
  <li><b>先看全場，再靠近白球</b>用「俯視」點選落點，切回「球後」或「高位」出桿。按「對旗」可重新對準洞口。</li>
  <li><b>下拉白球，穩住力道</b>短拉輕推，亮圈是 100%，繼續下拉可加到 180%。看右側的平地距離抓力道。往左拉可微調向右，往右則向左。拉回起點取消。</li>
@@ -1794,7 +2144,7 @@ function pointAim(x,y){
  const m=map,flag=m.P(hole.cup);
  if(!high&&y<m.horizon+3&&Math.abs(x-flag[0])>25)return;
  const pinNear=flag[2]>0&&Math.abs(x-flag[0])<20&&y<flag[1]+18&&y>flag[1]-Math.min(H*.24+10,Math.max(48,m.lens*.29/flag[2]+10));
- const p=pinNear?hole.cup:m.ground(x,Math.max(m.horizon+5,y)),dist=distance(pos,p);
+ const p=pinNear?hole.cup:aimFloor(m,x,Math.max(m.horizon+5,y),hole.relief),dist=distance(pos,p);
  if(dist<.025)return;
  aim=bearing(pos,p);target=pinNear||distance(p,hole.cup)<.07?Touch.approach(dist):clamp(Math.round(dist*100),2,800);
  guide=null;aimNote='';customAim=true;promptAim()
@@ -2149,6 +2499,7 @@ function paintShot(t,dt){
  const lift=win?1:fly?soft(sec/.365):soft(returnLift);
  const v=map=cameraAt(lane.sc,W,H,[x,z],y,angle,lift,soft(plan),1-soft((distance([x,z],hole.cup)-.085)/.235),soft(perch));
  lane.paint(v);
+ if(ready&&hole.relief)gradeHUD();
  const [u,b]=v.ball,r=v.radius;
  if(ready||charging){
   if(!guide)guide=G.strike(hole,pos,phase==='review'?currentScore.shots[index][shots[index].length]:shotInput());
@@ -2175,7 +2526,11 @@ function paintShot(t,dt){
    const flagTop=py-clamp(.29*v.lens/depth,38,H*.24);
    const tight=flagTop<110;
    const labelX=tight?px+(px>=W*.42?-62:79):px;
-   const labelY=tight?Math.max(75,flagTop+14):flagTop-23;
+   let labelY=tight?Math.max(75,flagTop+14):flagTop-23;
+   if(hole.relief&&ready&&labelX<245&&labelY<175){
+    const badge=$('pkSlope');
+    labelY=Math.max(labelY,badge.offsetTop+badge.offsetHeight+18)
+   }
    pill(g,labelX,labelY,num,'#fff','#0b3859de',clamp(W*.034,13,16))
   }else{
    const onRight=turnDiff(angle,bearing(pos,hole.cup)*pi/1800)>0;
@@ -2214,9 +2569,9 @@ function paintShot(t,dt){
 }
 
 function shareUrl(){
- const v=currentScore,packet=JSON.stringify([2,v.nick,v.shots]);
+ const v=currentScore,packet=JSON.stringify(c.week?[3,v.nick,v.shots,c.week]:[2,v.nick,v.shots]);
  const code=btoa(String.fromCharCode(...new TextEncoder().encode(packet))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
- return pageLink()+'#score='+code
+ return pageLink(!!c.week)+'#score='+code
 }
 function announce(msg){if($('gMsg'))$('gMsg').textContent=msg}
 async function saveName(e){
@@ -2242,7 +2597,7 @@ async function saveName(e){
 async function sendScore(native){
  if(!pageLink()){announce('本機預覽可下載成績圖，網站上線後即可分享重播連結。');return}
  const v=currentScore,url=shareUrl(),title='ONE TWO PK! · '+c.name;
- const text=(v.nick||'球友')+' 用 '+v.total+' 桿完成「'+c.name+'」的 '+v.scores.length+' 洞，換你試試！';
+ const text=(c.week?'職業聯盟 · '+c.week+' 當週｜':'練習挑戰｜')+(v.nick||'球友')+' 用 '+v.total+' 桿完成「'+c.name+'」的 '+v.scores.length+' 洞，換你試試！';
  if(native&&navigator.share){
   try{await navigator.share({title,text,url});return}catch(e){if(e.name==='AbortError')return}
  }
@@ -2259,7 +2614,7 @@ async function cardPNG(){
   g.fillStyle=linear(g,0,0,750,1350,'#0c9b97','#075273','#142653');g.fillRect(0,0,1080,1350);
   for(let i=0;i<16;i++)line(g,[[i*110-1100,1350],[i*110,0]],'#ffffff09',41);
   rounded(62,60,956,1230,64,'white');rounded(100,100,880,790,48,linear(g,145,120,895,900,'#053868','#0a8784'));
-  if(brand.complete)g.drawImage(brand,125,121,142,142);write('MINI  GOLF    /    CHALLENGE',606,185,37,'#fff19e',800,606);
+  if(brand.complete)g.drawImage(brand,125,121,142,142);write(c.week?'PRO   /   '+c.week:'MINI  GOLF    /    PRACTICE',606,185,37,'#fff19e',800,606);
   write(course.name,540,335,86,'white',900,796);
   write(sizes(course)+'     ·     '+difficulty[course.difficulty]+'     ·     '+course.holes.length+' 洞',540,429,39,'#eee6ff');
   ballShadow(g,320,649,129);pearl(g,320,649,129);write(result.total+' 桿',700,602,122,'#ffea5b',920,410);write(name,700,746,58,'#fff',800,414);
@@ -2274,7 +2629,7 @@ function result(shared){
  const v=currentScore;
  $('gBanner').hidden=true;
  overlay(shared?'shared':'finish',`<div class="gTicket"><div class="gEyebrow">ONE TWO PK! · ${shared?'成績單':'挑戰完成'}</div>
- <h2>${esc(c.name)}</h2>
+ <h2>${esc(c.name)}</h2><div>${c.week?'職業聯盟 · '+c.week+' 當週':'練習挑戰'}</div>
  <div class="gTicketMain"><canvas class="gMatchBall" id="gCardBall" width="220" height="230"></canvas><div><div class="gScore">${v.total}<small>桿</small></div><b id="gPlayerName">${esc(v.nick||'球友')}</b></div></div>
  <div class="gHoles">${v.scores.map((n,i)=>'<span>第 '+(i+1)+' 洞　'+n+' 桿</span>').join('')}</div></div>
  ${shared?'<p class="gIntro">球路核對完成 · 換你挑戰同一座球場</p>':`<div id="gNote" role="status">只留暱稱，不用註冊</div>
@@ -2290,6 +2645,7 @@ function result(shared){
   if(entryBusy)return;
   replay={shared,draft:$('gNick')?.value||''};index=0;viewModeGame='near';
   shots=c.holes.map(()=>[]);$('gPanel').hidden=true;$('gReview').hidden=false;
+  $('pkReplayTitle').textContent=c.week?c.week.slice(5).replace('-','/')+' 當週重播':'球路重播';
   nextHole();prepareReplay(performance.now());wake();hideSheet()
  };
  $('gRetry').onclick=()=>{if(entryBusy)return;submitted='';begin()};
@@ -2310,7 +2666,7 @@ function endReplay(){
 $('gReturnScore').onclick=endReplay;
 function linked(){
  if(box.open)box.close();
- const code=location.hash.match(/^#score=(.*)$/)?.[1];if(code&&solo&&item)openGame(code);else if(item&&new URLSearchParams(location.search).get('challenge')==='1')openGame(null)
+ const code=location.hash.match(/^#score=(.*)$/)?.[1];const q=new URLSearchParams(location.search),pro=q.get('mode')==='pro';if(code&&solo&&item)openGame(code,pro);else if(item&&q.get('challenge')==='1')openGame(null,pro);else if(item&&pro!==proTab)selectLadder(pro)
 }
 addEventListener('hashchange',()=>setTimeout(linked,0));linked();
 
